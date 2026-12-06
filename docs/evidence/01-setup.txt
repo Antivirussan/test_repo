@@ -1,0 +1,68 @@
+OS: Arch Linux
+git version 2.56.1
+$ git init
+Reinitialized existing Git repository in /home/rodion/git_repos/test_repo/.git/
+
+$ git config --local --get user.name
+Berezikov Rodion
+
+$ git status --short
+?? .gitignore
+?? README.md
+?? docs/
+
+$ git switch -c lifecycle/01-analysis
+Switched to a new branch 'lifecycle/01-analysis'
+
+$ git add .gitignore README.md docs/requirements.txt
+
+$ git commit -m docs: define inventory requirements
+[lifecycle/01-analysis 33022ef] docs: define inventory requirements
+ 3 files changed, 64 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 docs/requirements.txt
+
+$ git switch main
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+
+$ git merge --no-ff lifecycle/01-analysis -m merge: analysis stage
+Merge made by the 'ort' strategy.
+ .gitignore            |  6 ++++++
+ README.md             | 39 +++++++++++++++++++++++++++++++++++++++
+ docs/requirements.txt | 19 +++++++++++++++++++
+ 3 files changed, 64 insertions(+)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 docs/requirements.txt
+
+$ git switch -c lifecycle/02-design
+Switched to a new branch 'lifecycle/02-design'
+
+$ git add docs/design.txt docs/access.txt docs/wbs.csv
+
+$ git commit -m docs: design data model and lifecycle WBS
+[lifecycle/02-design 741ab42] docs: design data model and lifecycle WBS
+ 3 files changed, 44 insertions(+)
+ create mode 100644 docs/access.txt
+ create mode 100644 docs/design.txt
+ create mode 100644 docs/wbs.csv
+
+$ git switch main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 2 commits.
+  (use "git push" to publish your local commits)
+
+$ git merge --no-ff lifecycle/02-design -m merge: design stage
+Merge made by the 'ort' strategy.
+ docs/access.txt | 13 +++++++++++++
+ docs/design.txt | 15 +++++++++++++++
+ docs/wbs.csv    | 16 ++++++++++++++++
+ 3 files changed, 44 insertions(+)
+ create mode 100644 docs/access.txt
+ create mode 100644 docs/design.txt
+ create mode 100644 docs/wbs.csv
+
+$ git switch -c lifecycle/03-development
+Switched to a new branch 'lifecycle/03-development'

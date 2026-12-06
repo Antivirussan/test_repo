@@ -1,0 +1,109 @@
+$ git add src/inventory.py
+
+$ git commit -m feat: implement SQLite equipment inventory
+[lifecycle/03-development 3f53cd6] feat: implement SQLite equipment inventory
+ 1 file changed, 114 insertions(+)
+ create mode 100644 src/inventory.py
+
+$ git stash push -m demo: temporary README note -- README.md
+Saved working directory and index state On lifecycle/03-development: demo: temporary README note
+
+$ git stash list
+stash@{0}: On lifecycle/03-development: demo: temporary README note
+
+$ git stash pop
+On branch lifecycle/03-development
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   README.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	docs/evidence/
+	tests/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (9fbea9233dd16cf5f75947da0d88d66305a9671e)
+
+$ git switch main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 4 commits.
+  (use "git push" to publish your local commits)
+
+$ git merge --no-ff lifecycle/03-development -m merge: development stage
+Merge made by the 'ort' strategy.
+ src/inventory.py | 114 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 114 insertions(+)
+ create mode 100644 src/inventory.py
+
+$ git switch -c lifecycle/04-testing
+Switched to a new branch 'lifecycle/04-testing'
+
+$ python -m unittest discover -s tests -v
+test_cli_error_code (test_inventory.InventoryTests.test_cli_error_code) ... ok
+test_csv_quotes_and_unicode (test_inventory.InventoryTests.test_csv_quotes_and_unicode) ... ok
+test_duplicate_does_not_change_original (test_inventory.InventoryTests.test_duplicate_does_not_change_original) ... ok
+test_empty_field_rejected (test_inventory.InventoryTests.test_empty_field_rejected) ... ok
+test_invalid_update_is_atomic (test_inventory.InventoryTests.test_invalid_update_is_atomic) ... ok
+test_missing_and_empty_updates (test_inventory.InventoryTests.test_missing_and_empty_updates) ... ok
+test_persistence (test_inventory.InventoryTests.test_persistence) ... ok
+test_retirement_keeps_record (test_inventory.InventoryTests.test_retirement_keeps_record) ... ok
+test_sql_input_is_data (test_inventory.InventoryTests.test_sql_input_is_data) ... ok
+test_update_and_filter (test_inventory.InventoryTests.test_update_and_filter) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.079s
+
+OK
+
+$ git add tests/test_inventory.py
+
+$ git commit -m test: verify persistence validation export and CLI
+[lifecycle/04-testing 904524d] test: verify persistence validation export and CLI
+ 1 file changed, 89 insertions(+)
+ create mode 100644 tests/test_inventory.py
+
+$ git switch main
+Switched to branch 'main'
+Your branch is ahead of 'origin/main' by 6 commits.
+  (use "git push" to publish your local commits)
+
+$ git merge --no-ff lifecycle/04-testing -m merge: testing stage
+Merge made by the 'ort' strategy.
+ tests/test_inventory.py | 89 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 89 insertions(+)
+ create mode 100644 tests/test_inventory.py
+
+$ git switch -c lifecycle/05-release
+Switched to a new branch 'lifecycle/05-release'
+
+$ git log --graph --oneline --all -15
+*   2201e57 merge: testing stage
+|\  
+| * 904524d test: verify persistence validation export and CLI
+|/  
+*   44e476e merge: development stage
+|\  
+| * 3f53cd6 feat: implement SQLite equipment inventory
+|/  
+*   489a299 merge: design stage
+|\  
+| * 741ab42 docs: design data model and lifecycle WBS
+|/  
+*   491ce37 merge: analysis stage
+|\  
+| * 33022ef docs: define inventory requirements
+|/  
+* 96475e4 это тестовый комит
+
+$ git cat-file -t HEAD
+commit
+
+$ git ls-tree HEAD
+100644 blob 85150cacbe816b8c1868fb5140e28eaaaf10b7a2	.gitignore
+100644 blob 2db1e6bf2390c09ade3787e3c810e124ca8102ff	README.md
+040000 tree 104b6ed105faacb3e9afc82f4d0314d4fe3917a9	docs
+040000 tree dba16865d9afbc41a4e352988235377ce16b0afc	src
+100644 blob 4ad4fc86fed1318a8f3d42cd5ce2a663c52055a8	test.txt
+040000 tree 7aa932e75a1fe892bf6547f3d6bf7000ffaf8131	tests
