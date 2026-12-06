@@ -1,0 +1,18 @@
+$ python src/inventory.py --db /tmp/rr1-work/demo.db add PC-001 Рабочий компьютер Бухгалтерия Сотрудник 1
+Карточка добавлена
+
+$ python src/inventory.py --db /tmp/rr1-work/demo.db add PC-002 Ноутбук ИТ Сотрудник 2
+Карточка добавлена
+
+$ python src/inventory.py --db /tmp/rr1-work/demo.db update PC-001 --status repair
+Карточка обновлена
+
+$ python src/inventory.py --db /tmp/rr1-work/demo.db list --status repair
+asset_tag	name	department	owner	status
+PC-001	Рабочий компьютер	Бухгалтерия	Сотрудник 1	repair
+
+$ python src/inventory.py --db /tmp/rr1-work/demo.db export /tmp/rr1-work/equipment.csv
+CSV сохранён: /tmp/rr1-work/equipment.csv
+
+$ python src/inventory.py --db /tmp/rr1-work/demo.db add PC-001 Дубликат ИТ Сотрудник 3
+Ошибка: Инвентарный номер уже существует
