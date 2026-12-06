@@ -13,7 +13,7 @@
 ```sh
 git status
 git switch test
-git add docs/rr2 docs/wbs.csv
+git add docs/design.md docs/models docs/wbs.csv
 git commit -m "docs: add information system design"
 git log --oneline --decorate
 git switch main
