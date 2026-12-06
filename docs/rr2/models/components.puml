@@ -1,0 +1,23 @@
+@startuml
+skinparam componentStyle rectangle
+actor "ИТ-пользователь" as User
+component "Web UI\n(Browser)" as UI
+component "Web/API layer" as API
+component "Inventory domain service" as Domain
+component "Identity & RBAC" as IAM
+component "Import / Export" as Import
+component "Audit service" as Audit
+database "PostgreSQL" as DB
+cloud "Backup storage" as Backup
+cloud "HR / ERP systems" as External
+User --> UI : HTTPS
+UI --> API : HTTPS / JSON
+API --> IAM : authenticate / authorize
+API --> Domain : use cases
+Domain --> DB : transactional repository
+Domain --> Audit : business/security event
+API --> Import : controlled file exchange
+Import --> DB : validated batch
+Import <--> External : CSV now / API later
+DB --> Backup : encrypted backup
+@enduml

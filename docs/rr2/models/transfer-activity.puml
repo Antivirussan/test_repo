@@ -1,0 +1,24 @@
+@startuml
+start
+:Authenticate user;
+:Find equipment by asset tag;
+if (Equipment exists?) then (yes)
+  if (User may transfer and equipment active?) then (yes)
+    :Enter new employee and location;
+    :Validate destination and transfer date;
+    if (Input valid?) then (yes)
+      :Close current assignment;
+      :Create new assignment;
+      :Write audit event in same transaction;
+      :Show transfer confirmation;
+    else (no)
+      :Show validation errors;
+    endif
+  else (no)
+    :Reject operation and record access outcome;
+  endif
+else (no)
+  :Show equipment not found;
+endif
+stop
+@enduml

@@ -1,0 +1,29 @@
+@startuml
+skinparam componentStyle rectangle
+node "User workstation" as client {
+  artifact "Web browser"
+}
+node "Application network segment" as appnet {
+  node "Reverse proxy" as proxy {
+    artifact "TLS termination / request limits"
+  }
+  node "Application server" as app {
+    artifact "Django web application"
+    artifact "Background export / backup check"
+  }
+}
+node "Database network segment" as dbnet {
+  node "PostgreSQL server" as pg {
+    artifact "Equipment database"
+  }
+}
+node "Protected backup and monitoring segment" as ops {
+  artifact "Encrypted backup storage"
+  artifact "Central audit / monitoring"
+}
+client --> proxy : HTTPS
+proxy --> app : internal HTTPS
+app --> pg : TLS / DB protocol
+app --> ops : restricted log channel
+pg --> ops : encrypted scheduled backup
+@enduml

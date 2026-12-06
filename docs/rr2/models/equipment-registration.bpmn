@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_EquipmentRegistration" targetNamespace="https://example.org/equipment-inventory/bpmn">
+  <bpmn:process id="Process_Registration" name="Регистрация поступившей техники" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Registration">
+      <bpmn:lane id="Lane_IT" name="Специалист ИТ">
+        <bpmn:flowNodeRef>Start_Received</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CheckDocuments</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_EnterData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Assign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_NotifySuccess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Registered</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_CorrectData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Rejected</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_System" name="Информационная система">
+        <bpmn:flowNodeRef>Task_Validate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ValidUnique</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Save</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Received" name="Техника и документы получены">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_CheckDocuments" name="Сверить устройство и документ">
+      <bpmn:incoming>Flow_1</bpmn:incoming><bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_EnterData" name="Ввести реквизиты и номер">
+      <bpmn:incoming>Flow_2</bpmn:incoming><bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Validate" name="Проверить поля и уникальность номера">
+      <bpmn:incoming>Flow_3</bpmn:incoming><bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_ValidUnique" name="Данные полны и номер уникален?" default="Flow_Invalid">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing><bpmn:outgoing>Flow_Invalid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Save" name="Создать карточку и запись аудита">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming><bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Assign" name="Назначить место и ответственное лицо">
+      <bpmn:incoming>Flow_5</bpmn:incoming><bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_NotifySuccess" name="Подтвердить регистрацию">
+      <bpmn:incoming>Flow_6</bpmn:incoming><bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Registered" name="Карточка зарегистрирована">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:task id="Task_CorrectData" name="Исправить данные или уточнить номер">
+      <bpmn:incoming>Flow_Invalid</bpmn:incoming><bpmn:outgoing>Flow_8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Rejected" name="Регистрация отложена">
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start_Received" targetRef="Task_CheckDocuments"/>
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_CheckDocuments" targetRef="Task_EnterData"/>
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_EnterData" targetRef="Task_Validate"/>
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Validate" targetRef="Gateway_ValidUnique"/>
+    <bpmn:sequenceFlow id="Flow_Valid" name="да" sourceRef="Gateway_ValidUnique" targetRef="Task_Save">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">validAndUnique = true</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Invalid" name="нет" sourceRef="Gateway_ValidUnique" targetRef="Task_CorrectData"/>
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_Save" targetRef="Task_Assign"/>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Assign" targetRef="Task_NotifySuccess"/>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Task_NotifySuccess" targetRef="End_Registered"/>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_CorrectData" targetRef="End_Rejected"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_Registration">
+    <bpmndi:BPMNPlane id="Plane_Registration" bpmnElement="Process_Registration">
+      <bpmndi:BPMNShape id="Shape_Lane_IT" bpmnElement="Lane_IT" isHorizontal="true"><dc:Bounds x="40" y="40" width="1320" height="160"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Lane_System" bpmnElement="Lane_System" isHorizontal="true"><dc:Bounds x="40" y="200" width="1320" height="180"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="Start_Received"><dc:Bounds x="60" y="100" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Check" bpmnElement="Task_CheckDocuments"><dc:Bounds x="130" y="80" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Enter" bpmnElement="Task_EnterData"><dc:Bounds x="300" y="80" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Validate" bpmnElement="Task_Validate"><dc:Bounds x="470" y="220" width="150" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway" bpmnElement="Gateway_ValidUnique" isMarkerVisible="true"><dc:Bounds x="660" y="235" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Save" bpmnElement="Task_Save"><dc:Bounds x="770" y="120" width="140" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Assign" bpmnElement="Task_Assign"><dc:Bounds x="950" y="80" width="145" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Notify" bpmnElement="Task_NotifySuccess"><dc:Bounds x="1135" y="80" width="135" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="End_Registered"><dc:Bounds x="1310" y="102" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Correct" bpmnElement="Task_CorrectData"><dc:Bounds x="770" y="260" width="150" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Reject" bpmnElement="End_Rejected"><dc:Bounds x="970" y="282" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_1" bpmnElement="Flow_1"><di:waypoint x="96" y="118"/><di:waypoint x="130" y="118"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_2" bpmnElement="Flow_2"><di:waypoint x="260" y="118"/><di:waypoint x="300" y="118"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_3" bpmnElement="Flow_3"><di:waypoint x="430" y="118"/><di:waypoint x="450" y="118"/><di:waypoint x="450" y="260"/><di:waypoint x="470" y="260"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_4" bpmnElement="Flow_4"><di:waypoint x="620" y="260"/><di:waypoint x="660" y="260"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Valid" bpmnElement="Flow_Valid"><di:waypoint x="685" y="235"/><di:waypoint x="685" y="160"/><di:waypoint x="770" y="160"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Invalid" bpmnElement="Flow_Invalid"><di:waypoint x="710" y="260"/><di:waypoint x="770" y="300"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_5" bpmnElement="Flow_5"><di:waypoint x="910" y="160"/><di:waypoint x="930" y="160"/><di:waypoint x="930" y="120"/><di:waypoint x="950" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_6" bpmnElement="Flow_6"><di:waypoint x="1095" y="120"/><di:waypoint x="1135" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_7" bpmnElement="Flow_7"><di:waypoint x="1270" y="120"/><di:waypoint x="1310" y="120"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_8" bpmnElement="Flow_8"><di:waypoint x="920" y="300"/><di:waypoint x="970" y="300"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

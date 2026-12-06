@@ -1,0 +1,30 @@
+@startuml
+actor "IT specialist" as User
+boundary "Browser UI" as UI
+control "Equipment API" as API
+control "InventoryService" as Service
+entity "EquipmentRepository" as Repo
+database "PostgreSQL" as DB
+User -> UI : enter equipment details
+UI -> API : POST /equipment
+API -> API : authenticate and authorize
+API -> Service : register(data, actor)
+Service -> Service : validate required fields
+Service -> Repo : findByAssetTag(tag)
+Repo -> DB : SELECT by unique asset_tag
+DB --> Repo : no existing row
+Repo --> Service : available
+alt valid unique asset tag
+  Service -> Repo : save equipment + audit
+  Repo -> DB : INSERT in transaction
+  DB --> Repo : committed IDs
+  Repo --> Service : created equipment
+  Service --> API : success
+  API --> UI : 201 Created + card
+  UI --> User : show equipment card
+else duplicate or invalid input
+  Service --> API : validation conflict
+  API --> UI : 400/409 + field error
+  UI --> User : show correction message
+end
+@enduml

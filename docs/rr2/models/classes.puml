@@ -1,0 +1,74 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+class Equipment {
+  +id: UUID
+  +assetTag: String {unique}
+  +serialNumber: String [0..1]
+  +status: EquipmentStatus
+  +receivedAt: Date
+  +changeStatus(status)
+}
+class EquipmentModel {
+  +id: UUID
+  +deviceType: String
+  +manufacturer: String
+  +modelName: String
+}
+class Employee {
+  +id: UUID
+  +personnelNo: String
+  +displayName: String
+  +active: Boolean
+}
+class Department {
+  +id: UUID
+  +code: String
+  +name: String
+}
+class Location {
+  +id: UUID
+  +building: String
+  +room: String
+}
+class Assignment {
+  +id: UUID
+  +validFrom: DateTime
+  +validTo: DateTime [0..1]
+  +close(at)
+}
+class Repair {
+  +id: UUID
+  +openedAt: DateTime
+  +closedAt: DateTime [0..1]
+  +resolution: String
+}
+class InventorySession {
+  +id: UUID
+  +startedAt: DateTime
+  +status: String
+}
+class InventoryItem {
+  +id: UUID
+  +result: String
+  +comment: String
+}
+class InventoryService {
+  +register(data)
+  +transfer(equipment, employee, location)
+  +changeStatus(equipment, status)
+}
+interface EquipmentRepository {
+  +getByAssetTag(tag)
+  +save(equipment)
+}
+EquipmentModel "1" <-- "0..*" Equipment : model
+Equipment "1" *-- "0..*" Assignment : history
+Employee "0..1" <-- "0..*" Assignment : responsible
+Location "1" <-- "0..*" Assignment : place
+Department "1" <-- "0..*" Employee : belongs to
+Equipment "1" <-- "0..*" Repair : repair history
+InventorySession "1" *-- "1..*" InventoryItem
+Equipment "1" <-- "0..*" InventoryItem : checked
+InventoryService ..> EquipmentRepository : uses
+@enduml

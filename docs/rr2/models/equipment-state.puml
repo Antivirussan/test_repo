@@ -1,0 +1,13 @@
+@startuml
+[*] --> AwaitingRegistration
+AwaitingRegistration --> InService : register / assign
+InService --> InRepair : send to repair
+InRepair --> InService : repair completed / accept
+InService --> Retired : approve write-off
+InRepair --> Retired : approve write-off
+Retired --> [*]
+note right of Retired
+  Terminal state. The equipment
+  record and its history are retained.
+end note
+@enduml
